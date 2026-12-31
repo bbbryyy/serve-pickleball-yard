@@ -34,3 +34,28 @@ show("anon save_open_play_queue", await pub.rpc("save_open_play_queue", { p_sess
 show("anon get_open_play_queue_public", await pub.rpc("get_open_play_queue_public", { p_code: "X" }));
 show("staff save_open_play_queue (not found → passes role)", await staff.rpc("save_open_play_queue", { p_session_id: "00000000-0000-0000-0000-000000000000", p_minutes: 15, p_players: ["a", "b", "c", "d"], p_rounds: [{}] }));
 show("staff mark refunded (not found → passes role)", await staff.rpc("staff_mark_open_play_refunded", { p_payment_id: "00000000-0000-0000-0000-000000000000" }));
+// Temporary passwords: no access until the person sets their own (throwaway admin account, removed at the end)
+if (!/127\.0\.0\.1|localhost/.test(url)) throw new Error("Refusing to add a test account to a non-local Supabase project");
+const service = createClient(url, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
+const temp = { email: `temp-${Date.now()}@serve.test`, password: `Temp-${Date.now()}` };
+const { data: made, error: madeError } = await service.auth.admin.createUser({ ...temp, email_confirm: true });
+if (madeError) throw madeError;
+try {
+  const { error } = await admin.from("staff_profiles").insert({ user_id: made.user.id, email: temp.email, full_name: "Temp Admin", role: "admin", must_change_password: true });
+  if (error) throw error;
+  const t = await login(temp.email, temp.password);
+  const own = () => t.from("staff_profiles").select("must_change_password").eq("user_id", made.user.id);
+  const checks = [
+    ["temp password: bookings hidden", (await t.from("bookings").select("ref").limit(1)).data?.length === 0],
+    ["temp password: settings hidden", (await t.from("settings").select("id")).data?.length === 0],
+    ["temp password: report refused", !!(await t.rpc("report_summary", { p_from: "2026-11-01", p_to: "2026-11-15" })).error],
+    ["temp password: can't clear own flag", !(await t.from("staff_profiles").update({ must_change_password: false }).eq("user_id", made.user.id).select()).data?.length && (await own()).data?.[0]?.must_change_password === true],
+    ["temp password: same password refused", (await t.auth.updateUser({ password: temp.password })).error?.code === "same_password"],
+  ];
+  await service.from("staff_profiles").update({ must_change_password: false }).eq("user_id", made.user.id);
+  checks.push(["own password set: bookings open", (await t.from("bookings").select("ref").limit(1)).data?.length === 1]);
+  for (const [label, ok] of checks) console.log(label.padEnd(42), ok ? "PASS" : "FAIL");
+  if (checks.some(([, ok]) => !ok)) process.exitCode = 1;
+} finally {
+  await service.auth.admin.deleteUser(made.user.id);
+}

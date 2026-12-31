@@ -1,10 +1,11 @@
 import Image from "next/image";
 import { redirect } from "next/navigation";
-import { getStaffUser } from "@/lib/auth";
+import { getStaffAccount } from "@/lib/auth";
 import { LoginForm } from "./LoginForm";
 
 export default async function LoginPage() {
-  if (await getStaffUser()) redirect("/backoffice");
+  // someone with a temporary password goes on to the set-password step from there
+  if (await getStaffAccount()) redirect("/backoffice");
   return (
     <div className="flex min-h-screen items-center justify-center bg-steel px-4">
       <div className="w-full max-w-sm rounded-2xl bg-white p-6">

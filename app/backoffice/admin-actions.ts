@@ -71,13 +71,13 @@ export async function createStaffUser(_prev: FormResult, form: FormData): Promis
   const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
   if (error || !data.user) return { error: error?.message.includes("already") ? "That email already has an account." : "Couldn't create the account." };
   const supabase = await createUserClient();
-  const { error: pErr } = await supabase.from("staff_profiles").insert({ user_id: data.user.id, email, full_name, role });
+  const { error: pErr } = await supabase.from("staff_profiles").insert({ user_id: data.user.id, email, full_name, role, must_change_password: true });
   if (pErr) {
     await admin.auth.admin.deleteUser(data.user.id);
     return { error: "Couldn't create the profile." };
   }
   revalidatePath("/backoffice/users");
-  return { ok: `${full_name} can now sign in as ${role}. Share the temporary password privately.` };
+  return { ok: `${full_name} can now sign in as ${role}. Share the temporary password privately. They'll choose their own when they first sign in.` };
 }
 
 export async function updateStaffUser(userId: string, patch: { role?: "staff" | "admin"; active?: boolean }): Promise<FormResult> {
