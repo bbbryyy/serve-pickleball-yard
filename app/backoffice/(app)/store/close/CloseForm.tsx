@@ -9,11 +9,12 @@ import { closeDay } from "../../../store-actions";
 type Src = { cash?: number; gcash?: number; maya?: number };
 export type Late = Money3;
 export type Expected = Money3 & {
-  breakdown: { store: Src; court_walk_in: Src; open_play_walk_in: Src; online_court: Src; online_open_play: Src; cash_outs: number };
+  breakdown: { store: Src; rentals?: Src; court_walk_in: Src; open_play_walk_in: Src; online_court: Src; online_open_play: Src; cash_outs: number };
 };
 
 const SOURCES: [keyof Omit<Expected["breakdown"], "cash_outs">, string][] = [
   ["store", "Store"],
+  ["rentals", "Paddle and ball rentals"],
   ["court_walk_in", "Court walk-ins"],
   ["open_play_walk_in", "Open play walk-ins"],
   ["online_court", "Online court bookings"],
@@ -21,7 +22,7 @@ const SOURCES: [keyof Omit<Expected["breakdown"], "cash_outs">, string][] = [
 ];
 
 function parts(e: Expected, m: keyof Money3) {
-  const out = SOURCES.filter(([k]) => (e.breakdown[k][m] ?? 0) > 0).map(([k, l]) => `${l} ${formatPeso(e.breakdown[k][m] ?? 0)}`);
+  const out = SOURCES.filter(([k]) => (e.breakdown[k]?.[m] ?? 0) > 0).map(([k, l]) => `${l} ${formatPeso(e.breakdown[k]?.[m] ?? 0)}`);
   if (m === "cash" && e.breakdown.cash_outs > 0) out.push(`minus cash out ${formatPeso(e.breakdown.cash_outs)}`);
   return out.join(" + ").replace("+ minus", "−") || "Nothing yet";
 }
@@ -51,7 +52,9 @@ export function CloseForm({
   const [result, setResult] = useState<ActionResult>({});
   const [pending, start] = useTransition();
   const num = (m: keyof Money3) => (counted[m] === "" ? null : Number(counted[m]));
-  const methods: [keyof Money3, string][] = [["cash", "Cash"], ["gcash", "GCash"], ["maya", "Maya"]];
+  // Maya is no longer accepted: its row only shows for days that already have Maya money
+  const hasMaya = expected.maya !== 0 || Number(close?.expected_maya ?? 0) !== 0 || Number(close?.counted_maya ?? 0) !== 0 || (late?.maya ?? 0) !== 0;
+  const methods: [keyof Money3, string][] = [["cash", "Cash"], ["gcash", "GCash"], ...(hasMaya ? [["maya", "Maya"] as [keyof Money3, string]] : [])];
 
   if (closed && close) {
     const c = close as Record<string, number | string | null>;
@@ -94,7 +97,7 @@ export function CloseForm({
       }}
     >
       <h2 className="font-display text-xl font-semibold text-steel uppercase">Close day · {label}</h2>
-      <p className="text-sm text-steel/70">Count the drawer and check the GCash and Maya apps, then enter what you have. Don&apos;t include the change fund that stays in the drawer.</p>
+      <p className="text-sm text-steel/70">Count the drawer and check the GCash app{hasMaya ? " (and Maya for this day)" : ""}, then enter what you have. Don&apos;t include the change fund that stays in the drawer.</p>
       <table className="w-full text-sm">
         <thead className="text-xs text-steel/60"><tr><th className="text-left">Method</th><th className="text-right">Expected</th><th className="text-right">Counted</th><th className="text-right">Difference</th></tr></thead>
         <tbody>

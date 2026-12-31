@@ -21,7 +21,7 @@ export async function getPublicBooking(ref: string): Promise<PublicBooking | nul
 }
 
 export const STATUS_TEXT: Record<PublicBooking["status"], { label: string; cls: string; body: string }> = {
-  pending_payment: { label: "Waiting for payment", cls: "bg-surround/15 text-surround-dark", body: "Pay with GCash or Maya and upload your screenshot before your hold ends." },
+  pending_payment: { label: "Waiting for payment", cls: "bg-surround/15 text-surround-dark", body: "Pay with GCash and upload your screenshot before your hold ends." },
   for_verification: { label: "Checking your payment", cls: "bg-court/10 text-court", body: "We got your payment proof. Our staff will confirm your booking shortly." },
   confirmed: { label: "Confirmed", cls: "bg-ball/40 text-ball-dark", body: "You're all set. Show this booking reference at the front desk." },
   rejected: { label: "Payment not accepted", cls: "bg-red-50 text-red-700", body: "We couldn't verify your payment. Contact us or book again." },

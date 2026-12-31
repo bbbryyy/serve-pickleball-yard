@@ -8,7 +8,7 @@ const oswald = Oswald({ variable: "--font-oswald", subsets: ["latin"], weight: [
 
 export const metadata: Metadata = {
   title: "Serve Pickleball Yard — Book a court",
-  description: "Book a pickleball court by the hour. Early bird, regular, and late night hours. Pay with GCash or Maya.",
+  description: "Book a pickleball court by the hour. Early bird, regular, and late night hours. Pay with GCash.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

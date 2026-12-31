@@ -54,14 +54,14 @@ export async function createWalkIn(input: {
   slots: string[];
   name: string;
   mobile: string;
-  paymentMethod: "cash" | "gcash" | "maya";
+  paymentMethod: "cash" | "gcash";
   note?: string;
 }): Promise<ActionResult> {
   await requireStaff();
-  // mobile is optional for walk-ins paying cash; required for GCash and Maya
+  // mobile is optional for walk-ins paying cash; required for GCash
   const raw = input.mobile.trim();
   const mobile = raw ? normalizeMobile(raw) : null;
-  if (!mobile && input.paymentMethod !== "cash") return { error: "Enter a mobile number for GCash or Maya payments." };
+  if (!mobile && input.paymentMethod !== "cash") return { error: "Enter a mobile number for GCash payments." };
   if (mobile && !/^09\d{9}$/.test(mobile)) return { error: "Enter a valid PH mobile number (09XXXXXXXXX)." };
   const supabase = await createUserClient();
   const { data, error } = await supabase.rpc("create_booking", {

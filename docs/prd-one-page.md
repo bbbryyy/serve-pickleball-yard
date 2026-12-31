@@ -14,7 +14,7 @@ sales, court use or stock.
 ## 2. Target users
 
 - **Players** (primary): ages 12 to 50, groups of friends and families around Agoo who book from a
-  phone and pay by GCash or Maya. No account. Peak demand: weekends, 5PM–10PM.
+  phone and pay by GCash. No account. Peak demand: weekends, 5PM–10PM.
 - **Staff**: front desk; check payments, add walk-ins, run the store.
 - **Admin**: the owner; settings, prices, stock costs, reports.
 
@@ -23,7 +23,7 @@ sales, court use or stock.
 | # | Feature | Acceptance criterion (testable) |
 |---|---|---|
 | 1 | **Live booking grid with holds** | Given a free hour, when a player reserves it, the hour shows On hold to others and is released if no payment proof arrives within the hold time (default 30 min). |
-| 2 | **QR payment with proof check** | When a player uploads a GCash or Maya screenshot, the booking moves to For verification and appears in the staff queue; Approve makes it Confirmed. |
+| 2 | **QR payment with proof check** | When a player uploads a GCash screenshot, the booking moves to For verification and appears in the staff queue; Approve makes it Confirmed. |
 | 3 | **No double booking** | When 5 requests try to book the same court-hour at once, exactly 1 succeeds and the others get a "just taken" message. |
 | 4 | **Dink AI assistant** (players; read-only help for staff and the owner) | When a player asks "2 hours this Saturday after 6pm", Dink returns up to 5 real free options with correct ₱ totals (or nearest alternatives), and "Book these hours" opens `/book` with those hours preselected. |
 | 5 | **Store POS and reports** | When staff record a sale and close the day, expected cash equals cash sales + cash walk-ins − cash out, and the Sales report shows store revenue next to court rentals. |

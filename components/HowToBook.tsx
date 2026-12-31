@@ -55,7 +55,6 @@ function MiniQr() {
       </div>
       <div className="space-y-1.5">
         <span className="block rounded-full bg-[#0a6cff] px-2 py-0.5 text-[10px] font-semibold text-white">GCash</span>
-        <span className="block rounded-full bg-[#00a651] px-2 py-0.5 text-[10px] font-semibold text-white">Maya</span>
       </div>
     </div>
   );
@@ -77,7 +76,7 @@ export function HowToBook({ holdMinutes }: { holdMinutes: number }) {
   const steps = [
     { title: "Pick your hours", body: "Choose a court and tap the open hours on the weekly schedule.", screen: <MiniGrid /> },
     { title: "Reserve", body: `Enter your name and mobile number. We hold your hours for ${holdMinutes} minutes.`, screen: <MiniForm holdMinutes={holdMinutes} /> },
-    { title: "Pay via QR", body: "Scan our GCash or Maya QR and upload a screenshot of your payment.", screen: <MiniQr /> },
+    { title: "Pay via QR", body: "Scan our GCash QR and upload a screenshot of your payment.", screen: <MiniQr /> },
     { title: "Get confirmed", body: "Our staff checks your payment and confirms your booking. See you on court.", screen: <MiniTicket /> },
   ];
 

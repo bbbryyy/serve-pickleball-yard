@@ -79,7 +79,7 @@ const defineTool = <S extends z.ZodType>(t: { name: string; description: string;
 
 /** Player-mode tools: read-only, plus proposals that only become bookings when the player fills in the form. */
 export function playerToolDefs(ctx: RunContext): ToolDef[] {
-  const { rules, courts, gcash, maya, openPlay } = ctx.settings;
+  const { rules, courts, gcash, openPlay } = ctx.settings;
   const today = currentServiceDate(ctx.now, rules);
   const lastDay = lastBookableDate(ctx.now, rules);
   const used = (name: string) => ctx.toolsUsed.add(name);
@@ -110,10 +110,10 @@ export function playerToolDefs(ctx: RunContext): ToolDef[] {
             "Pick court and hours on the Book a court page (or tap Book these hours from Dink)",
             "Enter name, mobile and email in the form",
             `Your hours are held for ${rules.holdMinutes} minutes`,
-            "Pay by GCash or Maya QR and upload the payment screenshot",
+            "Pay by GCash QR and upload the payment screenshot",
             "Staff check the payment and confirm the booking; check status any time with your SPY- reference",
           ],
-          payment_methods: [gcash.qrUrl || gcash.number ? "GCash" : null, maya.qrUrl || maya.number ? "Maya" : null].filter(Boolean),
+          payment_methods: [gcash.qrUrl || gcash.number ? "GCash" : null].filter(Boolean),
           no_card_payments: true,
         },
         open_play: {

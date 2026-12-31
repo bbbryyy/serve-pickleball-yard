@@ -47,7 +47,7 @@ export function WalkInForm({ sessionId, spotsLeft }: { sessionId: string; spotsL
   const max = maxGroupSize(spotsLeft);
   const [count, setCount] = useState(1);
   const [names, setNames] = useState<string[]>([""]);
-  const [method, setMethod] = useState<"cash" | "gcash" | "maya">("cash");
+  const [method, setMethod] = useState<"cash" | "gcash">("cash");
   const [mobile, setMobile] = useState("");
   const [result, setResult] = useState<ActionResult>({});
   const [pending, start] = useTransition();
@@ -86,7 +86,6 @@ export function WalkInForm({ sessionId, spotsLeft }: { sessionId: string; spotsL
           <select id="wi-method" className="input w-32" value={method} onChange={(e) => setMethod(e.target.value as typeof method)}>
             <option value="cash">Cash</option>
             <option value="gcash">GCash</option>
-            <option value="maya">Maya</option>
           </select>
         </div>
         <div className="min-w-[180px] flex-1">

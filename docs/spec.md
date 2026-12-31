@@ -46,10 +46,10 @@ AI assistant.
 
 | Module | What it does | Status |
 |---|---|---|
-| Online booking and payment | Players pick court-hours, the hours are held, players pay by GCash or Maya QR and upload proof | Live |
+| Online booking and payment | Players pick court-hours, the hours are held, players pay by GCash QR and upload proof | Live |
 | Bookings backoffice | Staff verify payments, add walk-in and phone bookings, block hours, extend holds | Live |
 | Open play payments | Players register on Reclub, pay through a payment link, staff confirm; walk-ins and refunds | Live |
-| Store POS and inventory | Quick sales at the desk, stock log, low-stock alerts, daily cash/GCash/Maya close, profit | Live |
+| Store POS and inventory | Quick sales at the desk, stock log, low-stock alerts, paddle and ball rentals, daily cash/GCash close, profit | Live |
 | Reports and analytics | Sales by source and method, court use, busiest hours, store revenue and profit | Live |
 | **Dink player mode** | Answers questions, finds free hours, proposes a booking, checks booking status | **v1, this sprint** |
 | **Dink staff and owner modes** | Schedule, payments waiting, stock, store day; owner: sales, store profit, restock suggestions, and drafting open play sessions the owner creates with one tap | **v1, read-only tools** |
@@ -104,7 +104,7 @@ verification, confirmed, rejected, expired, cancelled. One active booking per co
 enforced by a unique index.
 
 **Backoffice.** Staff approve, reject, or cancel bookings after checking the payment screenshot;
-extend or revive holds; add walk-in and phone bookings (cash, GCash, or Maya); block and unblock
+extend or revive holds; add walk-in and phone bookings (cash or GCash); block and unblock
 hours. Admins also manage settings, QR codes, and staff accounts.
 
 **Open play.** Players register for a session on Reclub, pay for themselves or their group through
@@ -114,7 +114,7 @@ cancelled, payments become Refund owed, and **staff or admins** mark them refund
 
 **Store.** Shelf items are counted (stock log: restocks, sales, cancellations, corrections) with a
 low-stock level each; made-to-order items have a cost per serving. Staff sell at the POS, record
-cash outs, and close the day; one daily close compares expected cash, GCash, and Maya with what was
+cash outs, and close the day; one daily close compares expected cash and GCash with what was
 counted. **Restock, removals and item edits are admin-only** (Inventory). Admins see revenue, cost,
 and profit.
 
@@ -199,7 +199,7 @@ interface GetInfoOutput {
   ratePerHour?: number;             // ₱
   holdMinutes?: number;
   maxWeeksAhead?: number;
-  payment?: { methods: ("GCash" | "Maya")[]; steps: string[] };
+  payment?: { methods: "GCash"[]; steps: string[] };
   openPlay?: { feePerPlayer: number; howToJoin: string };   // Reclub, then the payment link
   contact?: { address: string; mobile: string; facebook: string; mapsUrl: string };
 }

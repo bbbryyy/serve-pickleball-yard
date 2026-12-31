@@ -18,7 +18,7 @@ function HourSelect({ name, value, from, to, label }: { name: string; value: num
   );
 }
 
-export function SettingsForm({ s, gcashQr, mayaQr }: { s: S; gcashQr: string | null; mayaQr: string | null }) {
+export function SettingsForm({ s, gcashQr }: { s: S; gcashQr: string | null }) {
   const [state, action, pending] = useActionState<FormResult, FormData>(updateSettings, {});
   const num = (k: string) => Number(s[k]);
   return (
@@ -66,10 +66,9 @@ export function SettingsForm({ s, gcashQr, mayaQr }: { s: S; gcashQr: string | n
       </section>
 
       <section className="card grid gap-5 p-5 sm:grid-cols-2">
-        <h2 className="text-sm font-bold text-steel uppercase sm:col-span-2">Payment QR codes</h2>
+        <h2 className="text-sm font-bold text-steel uppercase sm:col-span-2">Payment QR code</h2>
         {[
           { k: "gcash", label: "GCash", qr: gcashQr },
-          { k: "maya", label: "Maya", qr: mayaQr },
         ].map(({ k, label, qr }) => (
           <div key={k} className="space-y-2">
             <p className="font-semibold text-steel">{label}</p>

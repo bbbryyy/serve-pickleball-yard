@@ -90,6 +90,16 @@ describe("rotateCourt", () => {
   });
 });
 
+describe("salesSplit with gear rentals", () => {
+  it("adds paddle and ball rentals to the total, apart from the store", () => {
+    const r = salesSplit([{ revenue: 800, hours: 2 } as DailyRow], [], [], [], [
+      { date: "2026-12-31", item: "Paddle rental", method: "cash", qty: 2, revenue: 200 },
+      { date: "2026-12-31", item: "Ball rental", method: "gcash", qty: 1, revenue: 50 },
+    ]);
+    expect(r).toMatchObject({ rentals: 800, gear: 250, store: 0, total: 1050 });
+  });
+});
+
 describe("salesSplit with the store", () => {
   it("adds store revenue to the total and reports store profit", () => {
     const r = salesSplit([{ revenue: 800, hours: 2 } as DailyRow], [], [], [

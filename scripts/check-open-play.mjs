@@ -221,11 +221,11 @@ try {
   await test("proof moves to for_verification; lapsed hold is refused", async () => {
     const s = await newSession(staff, slots(D5, 13, 14), [1]);
     const p = await payOk(s.code, ["Liza Cruz"]);
-    let r = await db.rpc("submit_open_play_payment", { p_ref: p.ref, p_method: "maya", p_payment_ref_no: "123456", p_proof_path: `${p.ref}/x.png` });
+    let r = await db.rpc("submit_open_play_payment", { p_ref: p.ref, p_method: "gcash", p_payment_ref_no: "123456", p_proof_path: `${p.ref}/x.png` });
     assert.ifError(r.error);
     const { data: after } = await db.from("open_play_payments").select("status, payment_method").eq("id", p.id).single();
     assert.equal(after.status, "for_verification");
-    assert.equal(after.payment_method, "maya");
+    assert.equal(after.payment_method, "gcash");
 
     const late = await payOk(s.code, ["Paolo Gomez"]);
     await db.from("open_play_payments").update({ hold_expires_at: new Date(Date.now() - 60e3).toISOString() }).eq("id", late.id);

@@ -1,6 +1,10 @@
 // Pure store helpers (shared by server and client code).
 
+/** Methods on record. Maya is no longer accepted, but past Maya payments still show in reports. */
 export type PayMethod = "cash" | "gcash" | "maya";
+/** Methods staff can pick for a new payment. */
+export const PAY_METHODS = ["cash", "gcash"] as const;
+export type NewPayMethod = (typeof PAY_METHODS)[number];
 export type Money3 = { cash: number; gcash: number; maya: number };
 export type StoreDaily = { date: string; method: PayMethod; revenue: number; cost: number };
 

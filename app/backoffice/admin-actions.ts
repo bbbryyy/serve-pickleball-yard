@@ -21,8 +21,6 @@ const SettingsInput = z
     open_play_players_per_court: z.coerce.number().int().min(1, "Players per court must be 1 to 50.").max(50, "Players per court must be 1 to 50."),
     gcash_name: z.string().trim().max(100),
     gcash_number: z.string().trim().max(30),
-    maya_name: z.string().trim().max(100),
-    maya_number: z.string().trim().max(30),
   })
   .refine((s) => s.close_hour < s.early_start && s.early_start < s.regular_start && s.regular_start < s.late_start, {
     message: "Hours must be in order: closing (after midnight) < early bird < regular < late night.",
@@ -37,14 +35,14 @@ export async function updateSettings(_prev: FormResult, form: FormData): Promise
   const update: Record<string, unknown> = { ...parsed.data, updated_at: new Date().toISOString() };
 
   const storage = createServiceClient().storage.from("qr-codes");
-  for (const which of ["gcash", "maya"] as const) {
+  for (const which of ["gcash"] as const) {
     const file = form.get(`${which}_qr`);
     if (file instanceof File && file.size > 0) {
       if (!QR_TYPES[file.type]) return { error: "QR images must be PNG, JPG, or WEBP." };
       if (file.size > 2 * 1024 * 1024) return { error: "QR images must be 2MB or smaller." };
       const path = `${which}-${Date.now()}.${QR_TYPES[file.type]}`;
       const { error } = await storage.upload(path, file, { contentType: file.type });
-      if (error) return { error: `Couldn't upload the ${which === "gcash" ? "GCash" : "Maya"} QR. Try again.` };
+      if (error) return { error: `Couldn't upload the GCash QR. Try again.` };
       update[`${which}_qr_path`] = path;
     }
   }

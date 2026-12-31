@@ -80,6 +80,33 @@ try {
     assert.equal(n.image_path, "check/nachos.jpg");
   });
 
+  await test("a rental has no stock or cost, and is reported apart from the store", async () => {
+    const paddle = await ok(itemSave(admin, { name: "CHECK Paddle rental", kind: "rental", price: 100 }));
+    made.items.push(paddle);
+    const before = await ok(staff.rpc("store_day_expected", { p_date: today }));
+    const sale = await ok(sell(staff, [{ item_id: paddle, qty: 2 }, { item_id: nachos, qty: 1 }], "gcash"));
+    made.sales.push(sale);
+    const { data: moves } = await db.from("store_stock_moves").select("id").eq("item_id", paddle);
+    assert.equal(moves.length, 0, "rentals must not touch stock");
+    const after = await ok(staff.rpc("store_day_expected", { p_date: today }));
+    assert.equal(after.gcash - before.gcash, 280);
+    assert.equal(after.breakdown.rentals.gcash - before.breakdown.rentals.gcash, 200);
+    assert.equal(after.breakdown.store.gcash - before.breakdown.store.gcash, 80);
+    const store = await ok(admin.rpc("store_report", { p_from: today, p_to: today }));
+    assert.ok(!store.items.some((i) => i.item_id === paddle), "the store report must leave rentals out");
+    const summary = await ok(admin.rpc("report_summary", { p_from: today, p_to: today }));
+    const gear = summary.gear.find((g) => g.item === "CHECK Paddle rental");
+    assert.deepEqual([gear.qty, gear.revenue, gear.method], [2, 200, "gcash"]);
+    await ok(staff.rpc("store_cancel_sale", { p_sale_id: sale, p_reason: "CHECK" }));
+    const undone = await ok(staff.rpc("store_day_expected", { p_date: today }));
+    assert.equal(undone.gcash, before.gcash);
+  });
+
+  await test("Maya is refused for new sales and restocks", async () => {
+    await expectError(sell(staff, [{ item_id: nachos, qty: 1 }], "maya"), "invalid_method");
+    await expectError(admin.rpc("store_add_stock", { p_item_id: gat, p_qty: 1, p_total_cost: 10, p_paid_from: "maya", p_opening: false }), "invalid_method");
+  });
+
   await test("opening stock and restock set the average cost", async () => {
     await expectError(staff.rpc("store_add_stock", { p_item_id: gat, p_qty: 10, p_total_cost: 300, p_paid_from: "owner", p_opening: true }), "forbidden");
     await ok(admin.rpc("store_add_stock", { p_item_id: gat, p_qty: 10, p_total_cost: 300, p_paid_from: "owner", p_opening: true }));

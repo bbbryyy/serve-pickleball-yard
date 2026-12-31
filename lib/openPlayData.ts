@@ -43,7 +43,7 @@ export async function getOpenPlayPaymentPublic(ref: string): Promise<PublicOpenP
 
 export const OPEN_PLAY_STATUS_TEXT: Record<OpenPlayStatus, { label: string; cls: string; body: string }> = {
   ...STATUS_TEXT,
-  pending_payment: { ...STATUS_TEXT.pending_payment, body: "Pay with GCash or Maya and upload your screenshot before your spots are released." },
+  pending_payment: { ...STATUS_TEXT.pending_payment, body: "Pay with GCash and upload your screenshot before your spots are released." },
   for_verification: { ...STATUS_TEXT.for_verification, body: "We got your payment proof. Once our staff confirm it, they'll accept you from the Reclub waiting list." },
   confirmed: { ...STATUS_TEXT.confirmed, body: "You're in. Our staff will accept you from the Reclub waiting list. Show this reference at the front desk." },
   expired: { ...STATUS_TEXT.expired, body: "The hold ended before we got your payment, so the spots were released. Open the session link again to pay." },

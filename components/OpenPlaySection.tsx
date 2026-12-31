@@ -5,7 +5,7 @@ import { RotationCourt } from "./RotationCourt";
 
 const STEPS = [
   { title: "Register on Reclub", body: "Pick a session. You start on the waiting list." },
-  { title: "Pay through the link", body: "GCash or Maya, for yourself or your whole group." },
+  { title: "Pay through the link", body: "GCash, for yourself or your whole group." },
   { title: "Get confirmed and play", body: "We move you off the waiting list once your payment checks out." },
 ];
 

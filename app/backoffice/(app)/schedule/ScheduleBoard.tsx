@@ -31,7 +31,7 @@ export function ScheduleBoard({
   const [focus, setFocus] = useState<string | null>(null);
   const [result, setResult] = useState<ActionResult>({});
   const [pending, start] = useTransition();
-  const [form, setForm] = useState({ name: "", mobile: "", paymentMethod: "cash" as "cash" | "gcash" | "maya", note: "", reason: "" });
+  const [form, setForm] = useState({ name: "", mobile: "", paymentMethod: "cash" as "cash" | "gcash", note: "", reason: "" });
 
   const cells = useMemo(() => {
     const out: Record<string, GridCell> = {};
@@ -160,7 +160,6 @@ export function ScheduleBoard({
               <select className="input" value={form.paymentMethod} onChange={(e) => setForm({ ...form, paymentMethod: e.target.value as typeof form.paymentMethod })}>
                 <option value="cash">Paid cash</option>
                 <option value="gcash">Paid GCash</option>
-                <option value="maya">Paid Maya</option>
               </select>
               <input className="input" placeholder="Note (optional)" value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} />
               <button

@@ -4,7 +4,7 @@ import { createUserClient } from "./supabase/server";
 export type StockRow = {
   id: string;
   name: string;
-  kind: "shelf" | "made_to_order";
+  kind: "shelf" | "made_to_order" | "rental";
   price: number;
   serving_cost: number | null;
   avg_cost: number;

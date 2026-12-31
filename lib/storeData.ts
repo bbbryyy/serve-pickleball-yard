@@ -4,7 +4,7 @@ import { createUserClient } from "./supabase/server";
 export type CatalogItem = {
   id: string;
   name: string;
-  kind: "shelf" | "made_to_order";
+  kind: "shelf" | "made_to_order" | "rental";
   price: number;
   low_stock_at: number | null;
   active: boolean;

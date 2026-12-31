@@ -16,6 +16,7 @@ export type HistoryRow = { id: number; kind: string; qty: number; total_cost: nu
 const KIND: Record<string, string> = { opening: "Opening stock", restock: "Restock", sale: "Sale", cancel: "Cancelled sale", correction: "Correction" };
 const PAID: Record<string, string> = { owner: "owner", drawer: "drawer", gcash: "GCash", maya: "Maya" };
 const when = (iso: string) => new Date(iso).toLocaleString("en-PH", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Manila" });
+const KIND_LABEL: Record<InvItem["kind"], string> = { shelf: "Shelf", made_to_order: "Made to order", rental: "Rental" };
 const cost = (i: InvItem) => (i.kind === "shelf" ? i.avg_cost : i.serving_cost ?? 0);
 
 function Result({ r }: { r: ActionResult }) {
@@ -51,9 +52,9 @@ export function InventoryManager({ items, selectedId, history }: { items: InvIte
                     <Link href={`/backoffice/inventory?item=${i.id}`} className="font-semibold text-steel hover:text-court hover:underline">{i.name}</Link>
                     {i.description && <span className="block max-w-[220px] truncate text-xs text-steel/60">{i.description}</span>}
                   </td>
-                  <td className="text-steel/70">{i.kind === "shelf" ? "Shelf" : "Made to order"}</td>
+                  <td className="text-steel/70">{KIND_LABEL[i.kind]}</td>
                   <td className={`text-right ${low ? "font-semibold text-surround-dark" : ""}`}>{i.kind === "shelf" ? `${i.on_hand}${low ? " low" : ""}` : "—"}</td>
-                  <td className="text-right">{formatPeso(Math.round(cost(i) * 100) / 100)}</td>
+                  <td className="text-right">{i.kind === "rental" ? "—" : formatPeso(Math.round(cost(i) * 100) / 100)}</td>
                   <td className="text-right">{formatPeso(i.price)}</td>
                   <td className="text-right">{i.active ? "Yes" : "No"}</td>
                 </tr>
@@ -97,7 +98,7 @@ function ItemForm({ item }: { item: InvItem | null }) {
   const router = useRouter();
   const [name, setName] = useState(item?.name ?? "");
   const [description, setDescription] = useState(item?.description ?? "");
-  const [kind, setKind] = useState<"shelf" | "made_to_order">(item?.kind ?? "shelf");
+  const [kind, setKind] = useState<InvItem["kind"]>(item?.kind ?? "shelf");
   const [price, setPrice] = useState(item ? String(item.price) : "");
   const [itemCost, setItemCost] = useState(item ? String(Math.round(cost(item) * 100) / 100) : "");
   const [inStock, setInStock] = useState(item?.kind === "shelf" ? String(item.on_hand ?? 0) : "0");
@@ -110,6 +111,7 @@ function ItemForm({ item }: { item: InvItem | null }) {
   const [uploading, setUploading] = useState(false);
   const num = (v: string) => v.replace(/[^\d.]/g, "");
   const shelf = kind === "shelf";
+  const rental = kind === "rental";
   const stockChanged = item && shelf && Number(inStock) !== (item.on_hand ?? 0);
 
   return (
@@ -123,7 +125,7 @@ function ItemForm({ item }: { item: InvItem | null }) {
             name,
             kind,
             price: Number(price),
-            cost: itemCost === "" ? null : Number(itemCost),
+            cost: rental ? 0 : itemCost === "" ? null : Number(itemCost),
             lowStockAt: shelf && warnAt !== "" ? Number(warnAt) : null,
             inStock: shelf ? Number(inStock || 0) : null,
             description,
@@ -184,27 +186,29 @@ function ItemForm({ item }: { item: InvItem | null }) {
       {!item && (
         <fieldset>
           <legend className="label">Category</legend>
-          <div className="grid grid-cols-2 gap-1.5">
-            {([["shelf", "Shelf item"], ["made_to_order", "Made to order"]] as const).map(([v, l]) => (
+          <div className="grid grid-cols-3 gap-1.5">
+            {([["shelf", "Shelf item"], ["made_to_order", "Made to order"], ["rental", "Rental"]] as const).map(([v, l]) => (
               <button key={v} type="button" aria-pressed={kind === v} onClick={() => setKind(v)}
                 className={`rounded-full border px-2 py-1.5 text-sm font-semibold ${kind === v ? "border-court bg-court text-white" : "border-kitchen bg-white text-steel"}`}>{l}</button>
             ))}
           </div>
         </fieldset>
       )}
-      <div className={`grid gap-3 ${shelf ? "grid-cols-3" : "grid-cols-2"}`}>
+      <div className={`grid gap-3 ${shelf ? "grid-cols-3" : rental ? "grid-cols-1" : "grid-cols-2"}`}>
         {shelf && (
           <div>
             <label className="label" htmlFor="inv-stock">In stock</label>
             <input id="inv-stock" className="input" inputMode="numeric" value={inStock} onChange={(e) => setInStock(e.target.value.replace(/\D/g, ""))} />
           </div>
         )}
+        {!rental && (
+          <div>
+            <label className="label" htmlFor="inv-cost">{shelf ? "Item cost (₱)" : "Cost per serving (₱)"}</label>
+            <input id="inv-cost" className="input" inputMode="decimal" value={itemCost} onChange={(e) => setItemCost(num(e.target.value))} required />
+          </div>
+        )}
         <div>
-          <label className="label" htmlFor="inv-cost">{shelf ? "Item cost (₱)" : "Cost per serving (₱)"}</label>
-          <input id="inv-cost" className="input" inputMode="decimal" value={itemCost} onChange={(e) => setItemCost(num(e.target.value))} required />
-        </div>
-        <div>
-          <label className="label" htmlFor="inv-price">Selling price (₱)</label>
+          <label className="label" htmlFor="inv-price">{rental ? "Rental price, each (₱)" : "Selling price (₱)"}</label>
           <input id="inv-price" className="input" inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))} required />
         </div>
       </div>
@@ -215,11 +219,11 @@ function ItemForm({ item }: { item: InvItem | null }) {
             <input id="inv-warn" className="input" inputMode="numeric" value={warnAt} onChange={(e) => setWarnAt(e.target.value.replace(/\D/g, ""))} placeholder="5" />
           </div>
         ) : (
-          <p className="text-xs text-steel/60">Made-to-order items aren&apos;t counted.</p>
+          <p className="text-xs text-steel/60">{rental ? "Rentals aren't counted. The price is per piece, with no hours." : "Made-to-order items aren't counted."}</p>
         )}
         <label className="flex items-center gap-2 pb-2 text-sm text-steel">
           <input type="checkbox" className="accent-court" checked={active} onChange={(e) => setActive(e.target.checked)} />
-          On sale
+          {rental ? "Available" : "On sale"}
         </label>
       </div>
       {stockChanged && <p className="text-xs text-surround-dark">The stock change is saved as a count fix. For a delivery, use Restock below so the cost is averaged in.</p>}
@@ -232,7 +236,7 @@ function ItemForm({ item }: { item: InvItem | null }) {
   );
 }
 
-const PAID_FROM = [["owner", "Owner"], ["drawer", "Drawer"], ["gcash", "GCash"], ["maya", "Maya"]] as const;
+const PAID_FROM = [["owner", "Owner"], ["drawer", "Drawer"], ["gcash", "GCash"]] as const;
 const REASONS = ["expired", "damaged", "given away", "count fix"] as const;
 
 function StockForm({ item }: { item: InvItem }) {
@@ -290,7 +294,7 @@ function StockForm({ item }: { item: InvItem }) {
       {mode === "add" && (
         <fieldset>
           <legend className="label">Paid from</legend>
-          <div className="grid grid-cols-4 gap-1.5">
+          <div className="grid grid-cols-3 gap-1.5">
             {PAID_FROM.map(([v, l]) => (
               <button key={v} type="button" aria-pressed={paidFrom === v} onClick={() => setPaidFrom(v)}
                 className={`rounded-full border px-2 py-1.5 text-sm font-semibold ${paidFrom === v ? "border-court bg-court text-white" : "border-kitchen bg-white text-steel"}`}>{l}</button>

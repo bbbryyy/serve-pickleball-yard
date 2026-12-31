@@ -78,7 +78,7 @@ async function seedBookings(adminId) {
           const len = Math.min(1 + Math.floor(Math.random() * 2.2), 25 - sh);
           const id = crypto.randomUUID();
           const created = new Date(new Date(slotAt(date, sh)).getTime() - (1 + Math.random() * 72) * 3600e3).toISOString();
-          const method = Math.random() < 0.68 ? "gcash" : "maya";
+          const method = "gcash";
           bookings.push({
             id, ref: ref(), court_id: court, player_name: pick(NAMES), mobile: "0917" + String(1000000 + Math.floor(Math.random() * 8999999)),
             email: null, hours: len, rate_per_hour: 400, total_amount: len * 400, status: "confirmed",
@@ -117,7 +117,7 @@ async function seedUpcoming() {
   const r1 = await mk(1, d(2), [18, 19], "Juan Santos", "09171234567");
   const r2 = await mk(2, d(3), [19], "Ana Reyes", "09181234567");
   await mk(1, d(4), [20, 21], "Mark Cruz", "09191234567");
-  for (const [r, method] of [[r1, "gcash"], [r2, "maya"]]) {
+  for (const [r, method] of [[r1, "gcash"], [r2, "gcash"]]) {
     if (!r) continue;
     const path = `${r}/seed-proof.jpg`;
     await db.storage.from("payment-proofs").upload(path, proof, { contentType: "image/jpeg", upsert: true });
@@ -129,6 +129,6 @@ async function seedUpcoming() {
 const ids = {};
 for (const a of ACCOUNTS) ids[a.role] = await upsertUser(a);
 console.log("accounts ready: admin@serve.test, staff@serve.test (passwords in scripts/seed.mjs)");
-await db.from("settings").update({ gcash_name: "Serve Pickleball Yard", gcash_number: "0917 000 0000", maya_name: "Serve Pickleball Yard", maya_number: "0917 000 0000" }).eq("id", true);
+await db.from("settings").update({ gcash_name: "Serve Pickleball Yard", gcash_number: "0917 000 0000" }).eq("id", true);
 await seedBookings(ids.admin);
 await seedUpcoming();
