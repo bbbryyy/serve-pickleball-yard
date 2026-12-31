@@ -83,7 +83,7 @@ export async function cancelSession(sessionId: string, reason: string): Promise<
 export async function addWalkIns(input: {
   sessionId: string;
   names: string[];
-  paymentMethod: "cash" | "gcash" | "maya";
+  paymentMethod: "cash" | "gcash";
   mobile: string;
 }): Promise<ActionResult> {
   await requireStaff();
@@ -91,7 +91,7 @@ export async function addWalkIns(input: {
   if ("error" in parsed) return { error: parsed.error };
   const raw = input.mobile.trim();
   const mobile = raw ? normalizeMobile(raw) : null;
-  if (!mobile && input.paymentMethod !== "cash") return { error: "Enter a mobile number for GCash or Maya payments." };
+  if (!mobile && input.paymentMethod !== "cash") return { error: "Enter a mobile number for GCash payments." };
   if (mobile && !/^09\d{9}$/.test(mobile)) return { error: "Enter a valid PH mobile number (09XXXXXXXXX)." };
   const { data, error } = await (await createUserClient()).rpc("staff_add_open_play_walkins", {
     p_session_id: input.sessionId,

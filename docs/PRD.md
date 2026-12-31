@@ -4,7 +4,7 @@ Last updated: Nov 18, 2026 (store added) · Living version: https://claude.ai/ar
 
 ## Overview
 
-Players book Serve's 2 indoor courts online by the hour, pay ₱400/hour by GCash or Maya QR, and staff confirm each payment by hand. Phase 1 (booking, payment checks, reports) is live. Open play payments (sessions, a payment link for Reclub, walk-ins, refunds, and open play in reports) are built. The open play game queue is not started.
+Players book Serve's 2 indoor courts online by the hour, pay ₱400/hour by GCash QR, and staff confirm each payment by hand. Phase 1 (booking, payment checks, reports) is live. Open play payments (sessions, a payment link for Reclub, walk-ins, refunds, and open play in reports) are built. The open play game queue is not started.
 
 **Problem.** Bookings today depend on staff answering messages and tracking slots by hand. Double bookings, unpaid holds, and no view of sales or peak hours are the result.
 
@@ -99,7 +99,7 @@ The public site has four pages, and players never need an account.
 
 **Payment (`/book/<ref>/pay`)**
 
-- The GCash and Maya QR codes with account names and numbers. Until an admin uploads the codes, a "QR code coming soon" note shows instead.
+- The GCash QR code with account name and number. Until an admin uploads it, a "QR code coming soon" note shows instead.
 - The amount due, and the booking reference to put in the payment note.
 - A live countdown to the end of the hold.
 - A form for the payment method, the receipt reference number, and a screenshot (JPG, PNG, or WEBP, up to 5MB).
@@ -157,7 +157,7 @@ Staff work from two pages: a bookings queue for checking payments and a schedule
 
 - The same grid as the public site, with player first names or block reasons inside the cells. Staff can go to past weeks and up to a year ahead.
 - Tap free hours to either:
-  - Reserve for a walk-in or phone player (name, mobile, and paid in cash, GCash, or Maya). The booking is confirmed right away.
+  - Reserve for a walk-in or phone player (name, mobile, and paid in cash or GCash). The booking is confirmed right away.
   - Start an open play session: opens Open Play → New session with the date, hours, and court filled in. Or block them with a reason, such as maintenance or a private event.
 - Tap open play or blocked hours to make them bookable again. Hours that belong to an open play session can't be freed here; tapping them links to the session.
 - Tap a booking to see its reference, contact, status, and total, with a link to it in the queue.
@@ -171,7 +171,7 @@ Admins get four more pages. Reports count confirmed bookings and approved open p
 - Date ranges: This week, This month, Last month, Last 90 days, Last 12 months, or custom dates.
 - Totals: overall revenue (after open play refunds), court rentals (hours and bookings), and open play (players and sessions).
 - A reminder linking to sessions with open play refunds still owed.
-- Breakdowns: court rentals by court, and all sales by payment method (GCash, Maya, cash) and by channel (online or walk-in), each with its share of revenue.
+- Breakdowns: court rentals by court, and all sales by payment method (GCash, cash; past Maya payments still show) and by channel (online or walk-in), each with its share of revenue.
 - A daily table with rental revenue per court, hours, open play revenue and players, refunds, and the day's total.
 - CSV export: date, type (court_rental, open_play, open_play_refund), court, payment method, channel, bookings, players, hours, revenue in PHP.
 
@@ -189,7 +189,7 @@ Admins get four more pages. Reports count confirmed bookings and approved open p
 
 - Rate per hour, payment hold length (5–1,440 minutes), booking window (1–52 weeks), and early bird and late night notice (0–168 hours).
 - Court hours: when early bird opens, when regular and late night start, and closing time after midnight. They must stay in that order.
-- GCash and Maya QR images (PNG, JPG, or WEBP, up to 2MB) with account names and numbers.
+- GCash QR image (PNG, JPG, or WEBP, up to 2MB) with account name and number.
 - Open play: fee per player (₱120) and players per court (12). Changes apply to sessions created afterwards.
 
 **Users (`/backoffice/users`)**
@@ -234,7 +234,7 @@ Players register for open play in Reclub. Our site handles the money: each sessi
 - Create a session with a date, start and end time (whole hours, including late night), and courts. The court-hours are closed to private booking. Open play marks already on the schedule are taken over.
 - Each session saves the fee and players per court at creation, so later Settings changes don't affect it. Limit = players per court × courts.
 - The session page shows the payment link (with Copy link), players paid against the limit, and every payment with its status.
-- Add walk-in players who paid at the yard (cash, GCash, or Maya; mobile optional for cash) while spots are left.
+- Add walk-in players who paid at the yard (cash or GCash; mobile optional for cash) while spots are left.
 - Add a court to raise the limit. To change the date or time, cancel and create a new session.
 - Cancel a session before it starts. Payments already sent become Refund owed until staff mark them refunded; unpaid ones are cancelled.
 
@@ -243,7 +243,7 @@ Players register for open play in Reclub. Our site handles the money: each sessi
 - Shows the session, fee, and spots left. One payment covers 1–12 players (never more than the spots left), each named as shown in Reclub, plus the payer's mobile and optional email.
 - Spots are held during the payment hold (30 minutes) and while the screenshot is being checked. Two players can't both take the last spot.
 - The link stops taking payments when the session starts, and shows when a session is full or cancelled.
-- Payment works like court bookings: GCash or Maya QR, screenshot upload, reference `SPY-OP-XXXX`. "My booking" shows open play status too.
+- Payment works like court bookings: GCash QR, screenshot upload, reference `SPY-OP-XXXX`. "My booking" shows open play status too.
 
 **Checking payments:** open play payments appear in the Bookings list with an Open play tag and count in the sidebar badge. Approve, reject, and extend hold work as for bookings.
 
@@ -257,15 +257,16 @@ The backoffice sidebar is grouped: **Pickleball** (Bookings, Schedule, Open Play
 
 **POS (staff and admins)**
 
-- **Sell:** item tiles with photo ("No image" placeholder), price and stock; low and sold-out flagged. Tap into a sale, pick Cash, GCash or Maya, save. Today's sales can be cancelled the same day (items go back into stock).
+- **Sell:** item tiles with photo ("No image" placeholder), price and stock; low and sold-out flagged. Tap into a sale, pick Cash or GCash, save. Today's sales can be cancelled the same day (items go back into stock).
 - **Cash out:** money taken from the drawer, with a reason.
-- **Close day:** one close per day for all desk money. Expected cash = store cash sales + cash court walk-ins (on their play date) + cash open play walk-ins − cash out. GCash and Maya also include online booking and open play payments approved that day. Staff enter what they counted; differences are saved and the day is locked. Money recorded after a close is flagged.
+- **Rentals:** paddles (₱100 each) and balls (₱50 each) are rung up in the POS as `rental` items: a flat price, no hours, no stock count. Prices are edited in Inventory. They count toward closing the day and show in the Sales report as Gear rentals, not in the Store Report. Returns are not tracked.
+- **Close day:** one close per day for all desk money. Expected cash = store cash sales + cash court walk-ins (on their play date) + cash open play walk-ins − cash out. GCash also include online booking and open play payments approved that day. Staff enter what they counted; differences are saved and the day is locked. Money recorded after a close is flagged.
 
 **Inventory (admins)**
 
 - Add and edit items: image, name, description, category (shelf item or made to order), in stock, warn-at level, item cost, selling price, on sale.
 - For shelf items, a new item's "in stock" is its opening stock; changing it later is saved as a count fix. Item cost starts as entered and is averaged by restocks.
-- **Restock** (quantity, total paid, paid from owner/drawer/GCash/Maya; drawer counts as cash out) and **Remove** (expired, damaged, given away, count fix).
+- **Restock** (quantity, total paid, paid from owner/drawer/GCash; drawer counts as cash out) and **Remove** (expired, damaged, given away, count fix).
 - History per item of every stock change.
 
 **Store Report (admins):** revenue, cost, profit after losses, margin per item, payment methods, low stock and losses; **Past closes** with expected vs counted and reopen. The Sales page shows Store next to court rentals and open play, and the CSV has `store` rows.
@@ -279,4 +280,4 @@ Profit uses the item cost at the time of each sale, so later price changes never
 - [ ] Should players get booking confirmations by email or SMS?
 - [ ] Cancellation and refund policy for confirmed bookings.
 - [ ] Targets for the success measures in the Overview.
-- [ ] Production setup: Supabase project, domain name, first admin account, and the real GCash and Maya QR codes.
+- [ ] Production setup: Supabase project, domain name, first admin account, and the real GCash QR code.

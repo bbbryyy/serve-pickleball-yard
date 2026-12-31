@@ -119,7 +119,7 @@ Key rules:
 1. Create a Supabase project and run `supabase link` and then `supabase db push`.
 2. Create the first admin: add the user in Supabase Auth, then insert a `staff_profiles` row with `role = 'admin'`. Add other users from the backoffice **Users** page.
 3. Deploy to Vercel with the env vars from `.env.example` (the Supabase three, plus `AGENT_PROVIDER`, `ANTHROPIC_API_KEY`, a new random `AGENT_IP_SALT`, `AGENT_ENABLED`, `AGENT_DAILY_LIMIT`). Never expose `SUPABASE_SERVICE_ROLE_KEY` or the AI key to the browser.
-4. Upload the GCash and Maya QR codes in **Backoffice → Settings**.
+4. Upload the GCash QR code in **Backoffice → Settings**.
 
 Monitoring: Vercel Web Analytics for page views, and the Dink card on the backoffice Analytics page.
 

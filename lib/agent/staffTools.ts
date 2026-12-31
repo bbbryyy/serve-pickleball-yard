@@ -6,6 +6,7 @@ import { adjustPlayers, buildQueue, loadQueueSession } from "../openPlayQueue";
 import { getReport } from "../reports";
 import { addDays, currentServiceDate, formatHour, formatPeso, formatServiceDate, serviceSlotOf, slotStartFor, toManila } from "../schedule";
 import { getCatalog, getStoreDay } from "../storeData";
+import { gearCounts } from "../gear";
 import { suggestRestock } from "./inventory";
 import { describeClashes, MAX_SESSION_HOURS, sessionWindowIssue, type OpenPlayDraft, type TakenHour } from "./openPlayDraft";
 import { firstName, gameCounts } from "./queue";
@@ -164,7 +165,7 @@ export function staffToolDefs(ctx: RunContext, db: SupabaseClient, role: Role): 
 
   const getStoreDayTool = defineTool({
     name: "get_store_day",
-    description: "Money for one store day by method (cash, GCash, Maya): store sales, walk-in court and open play payments, cash-outs; whether the day is closed; earlier days not yet closed.",
+    description: "Money for one store day by method (cash, GCash; Maya only for past days): store sales, paddle and ball rentals, walk-in court and open play payments, cash-outs; whether the day is closed; earlier days not yet closed.",
     schema: DateInput,
     run: async ({ date }) => {
       used("get_store_day");
@@ -243,13 +244,13 @@ export function staffToolDefs(ctx: RunContext, db: SupabaseClient, role: Role): 
 
   const getSales = defineTool({
     name: "get_sales",
-    description: "Owner only. Sales for a date range: court rentals, open play, store sales and profit, refunds, total, court hours, open play players, busiest hours.",
+    description: "Owner only. Sales for a date range: court rentals, open play, paddle and ball (gear) rentals, store sales and profit, refunds, total, court hours, open play players, busiest hours.",
     schema: DateRangeInput,
     run: async ({ date_from, date_to }) => {
       used("get_sales");
       if (!rangeDays(date_from, date_to, 366)) return json({ error: "Use a range of up to 366 days, from before to." });
       const r = await getReport(date_from, date_to);
-      const split = salesSplit(r.daily, r.open_play, r.open_play_refunds, r.store);
+      const split = salesSplit(r.daily, r.open_play, r.open_play_refunds, r.store, r.gear);
       const DOW = ["", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]; // ISO day of week
       const busiest = [...r.heat].sort((a, b) => b.hours - a.hours).slice(0, 3).map((h) => `${DOW[h.dow] ?? h.dow} ${formatHour(h.sh)} (${h.hours} court-hours)`);
       return json({
@@ -257,6 +258,8 @@ export function staffToolDefs(ctx: RunContext, db: SupabaseClient, role: Role): 
         to: date_to,
         court_rentals: formatPeso(split.rentals),
         open_play: formatPeso(split.openPlay),
+        gear_rentals: formatPeso(split.gear),
+        gear_rented: gearCounts(r.gear) || "none",
         store_sales: formatPeso(split.store),
         store_profit: formatPeso(split.storeProfit),
         refunds: formatPeso(split.refunds),

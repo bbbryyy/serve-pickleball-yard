@@ -10,6 +10,7 @@ export function friendlyError(message: string | undefined): string {
   }
   if (m.startsWith("hold_expired")) return "Your 30-minute hold expired, so the slot was released. Book again to continue.";
   if (m.startsWith("invalid_status")) return "This booking can't be changed in its current status.";
+  if (m.startsWith("invalid_method")) return "Choose cash or GCash. We no longer take Maya.";
   if (m.startsWith("reason_required")) return "Enter a reason for the player.";
   if (m.startsWith("too_many_slots")) return "You can book up to 12 hours at a time.";
   if (m.startsWith("no_slots")) return "Select at least one hour.";

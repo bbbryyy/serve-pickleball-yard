@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { Countdown } from "@/components/Countdown";
-import { QrPanels } from "@/components/QrPanels";
+import { GcashQr } from "@/components/GcashQr";
 import { formatSessionTime } from "@/lib/openPlay";
 import { getOpenPlayPaymentPublic } from "@/lib/openPlayData";
 import { formatPeso } from "@/lib/schedule";
@@ -15,7 +15,7 @@ export default async function OpenPlayPayPage({ params }: PageProps<"/open-play/
   const p = await getOpenPlayPaymentPublic(ref);
   if (!p) notFound();
   if (p.status !== "pending_payment") redirect(`/booking/${p.ref}`);
-  const { rules, gcash, maya } = await getSiteSettings();
+  const { rules, gcash } = await getSiteSettings();
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
@@ -31,11 +31,11 @@ export default async function OpenPlayPayPage({ params }: PageProps<"/open-play/
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <section>
-          <h1 className="font-display text-3xl font-semibold text-steel uppercase">Pay with GCash or Maya</h1>
+          <h1 className="font-display text-3xl font-semibold text-steel uppercase">Pay with GCash</h1>
           <p className="mt-1 text-sm text-steel/70">
-            Scan a QR code and send exactly <strong>{formatPeso(p.total_amount)}</strong>. Put <strong>{p.ref}</strong> in the message or note.
+            Scan the QR code and send exactly <strong>{formatPeso(p.total_amount)}</strong>. Put <strong>{p.ref}</strong> in the message or note.
           </p>
-          <QrPanels gcash={gcash} maya={maya} />
+          <GcashQr gcash={gcash} />
         </section>
 
         <aside className="space-y-4">

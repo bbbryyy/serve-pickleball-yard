@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireAdmin, requireStaff } from "@/lib/auth";
 import { friendlyError } from "@/lib/errors";
-import type { PayMethod } from "@/lib/store";
+import type { NewPayMethod } from "@/lib/store";
 import { createServiceClient, createUserClient } from "@/lib/supabase/server";
 import type { ActionResult } from "./actions";
 
@@ -19,7 +19,7 @@ async function call<T>(fn: string, args: Record<string, unknown>): Promise<{ dat
   return { data: data as T };
 }
 
-export async function createSale(lines: { item_id: string; qty: number }[], method: PayMethod): Promise<ActionResult> {
+export async function createSale(lines: { item_id: string; qty: number }[], method: NewPayMethod): Promise<ActionResult> {
   await requireStaff();
   const r = await call<string>("store_create_sale", { p_lines: lines, p_method: method });
   if (r.error) return { error: r.error };
@@ -32,7 +32,7 @@ export async function cancelSale(saleId: string, reason: string): Promise<Action
   const r = await call("store_cancel_sale", { p_sale_id: saleId, p_reason: reason });
   if (r.error) return { error: r.error };
   refresh();
-  return { ok: "Sale cancelled. The items are back in stock." };
+  return { ok: "Sale cancelled. Any store items are back in stock." };
 }
 
 export async function addStock(input: { itemId: string; qty: number; totalCost: number; paidFrom: string; opening: boolean }): Promise<ActionResult> {
@@ -72,7 +72,7 @@ export async function closeDay(input: { date: string; cash: number; gcash: numbe
 export async function saveItem(input: {
   id: string | null;
   name: string;
-  kind: "shelf" | "made_to_order";
+  kind: "shelf" | "made_to_order" | "rental";
   price: number;
   cost: number | null;
   lowStockAt: number | null;
@@ -84,7 +84,7 @@ export async function saveItem(input: {
 }): Promise<ActionResult> {
   await requireAdmin();
   if (input.name.trim().length < 2) return { error: "Enter the item name." };
-  if (!Number.isInteger(input.price) || input.price <= 0) return { error: "Enter a selling price in whole pesos." };
+  if (!Number.isInteger(input.price) || input.price <= 0) return { error: `Enter a ${input.kind === "rental" ? "rental" : "selling"} price in whole pesos.` };
   if (input.cost === null || !(input.cost >= 0)) return { error: input.kind === "shelf" ? "Enter what one item costs you." : "Enter the cost per serving." };
   if (input.inStock !== null && (!Number.isInteger(input.inStock) || input.inStock < 0)) return { error: "Enter how many are in stock." };
   const r = await call("admin_save_store_item", {

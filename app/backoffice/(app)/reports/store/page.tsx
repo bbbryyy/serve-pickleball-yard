@@ -29,7 +29,8 @@ export default async function StoreReportPage({ searchParams }: PageProps<"/back
   const cost = sum(r.daily, (d) => Number(d.cost));
   const losses = sum(r.losses, (l) => Number(l.cost));
   const profit = revenue - cost - losses;
-  const byMethod = (["cash", "gcash", "maya"] as const).map((m) => ({ m, revenue: sum(r.daily.filter((d) => d.method === m), (d) => d.revenue) }));
+  const byMethod = (["cash", "gcash", "maya"] as const).map((m) => ({ m, revenue: sum(r.daily.filter((d) => d.method === m), (d) => d.revenue) }))
+    .filter((x) => x.m !== "maya" || x.revenue > 0); // only past Maya sales
 
   return (
     <div className="space-y-6">

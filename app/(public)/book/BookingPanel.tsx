@@ -142,7 +142,7 @@ export function BookingPanel({
           {pending ? "Reserving…" : isos.length ? `Reserve and pay ${formatPeso(total)}` : "Select hours to continue"}
         </button>
         <p className="text-xs text-steel/60">
-          We hold your slot for {rules.holdMinutes} minutes while you pay with GCash or Maya.
+          We hold your slot for {rules.holdMinutes} minutes while you pay with GCash.
         </p>
       </form>
 

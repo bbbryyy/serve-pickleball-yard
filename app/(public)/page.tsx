@@ -27,7 +27,7 @@ export default async function HomePage() {
           </h1>
           <p className="mt-4 max-w-md text-lg text-white/85">
             Book a court by the hour from {formatHour(rules.earlyStart)} to {formatHour(24 + rules.closeHour)}. Pay with
-            GCash or Maya and you&apos;re set.
+            GCash and you&apos;re set.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/book" className="btn-lime px-6 py-3 text-base">Check availability →</Link>

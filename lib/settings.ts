@@ -8,7 +8,6 @@ export type PaymentAccount = { qrUrl: string | null; name: string | null; number
 export type SiteSettings = {
   rules: BookingRules;
   gcash: PaymentAccount;
-  maya: PaymentAccount;
   courts: { id: number; name: string }[];
   openPlay: { fee: number; playersPerCourt: number };
 };
@@ -50,7 +49,6 @@ async function loadSiteSettings(): Promise<SiteSettings> {
   return {
     rules,
     gcash: { qrUrl: publicStorageUrl("qr-codes", s?.gcash_qr_path), name: s?.gcash_name, number: s?.gcash_number },
-    maya: { qrUrl: publicStorageUrl("qr-codes", s?.maya_qr_path), name: s?.maya_name, number: s?.maya_number },
     courts: courts ?? [],
     openPlay: { fee: s?.open_play_fee ?? 120, playersPerCourt: s?.open_play_players_per_court ?? 12 },
   };

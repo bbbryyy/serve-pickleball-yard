@@ -17,19 +17,8 @@ export function PaymentForm({
     <form action={action} className="card space-y-3 p-5">
       <h2 className="font-display text-xl font-semibold text-steel uppercase">Upload payment proof</h2>
       <input type="hidden" name="ref" value={reference} />
-      <fieldset>
-        <legend className="label">Paid with</legend>
-        <div className="grid grid-cols-2 gap-2">
-          {[["gcash", "GCash"], ["maya", "Maya"]].map(([v, l]) => (
-            <label key={v} className="flex cursor-pointer items-center gap-2 rounded-lg border border-kitchen px-3 py-2 text-sm has-[:checked]:border-court has-[:checked]:bg-court/10">
-              <input type="radio" name="method" value={v} required defaultChecked={v === "gcash"} className="accent-court" />
-              {l}
-            </label>
-          ))}
-        </div>
-      </fieldset>
       <div>
-        <label className="label" htmlFor="refNo">Reference no. on receipt</label>
+        <label className="label" htmlFor="refNo">GCash reference no.</label>
         <input id="refNo" name="refNo" className="input" required placeholder="1234 567 890123" />
       </div>
       <div>

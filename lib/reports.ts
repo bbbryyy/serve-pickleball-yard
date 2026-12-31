@@ -1,5 +1,6 @@
 import "server-only";
 import { addDays, currentServiceDate, mondayOf, serviceHours, type BookingRules } from "./schedule";
+import type { GearRow } from "./gear";
 import type { OpenPlayDaily, OpenPlayRefund, OpenPlaySessionRow } from "./openPlay";
 import type { StoreDaily } from "./store";
 import { createUserClient } from "./supabase/server";
@@ -20,6 +21,8 @@ export async function getReport(from: string, to: string) {
     open_play_sessions: OpenPlaySessionRow[];
     refunds_owed: number;
     store: StoreDaily[];
+    /** paddle and ball rentals (not part of `store`) */
+    gear: GearRow[];
   };
 }
 

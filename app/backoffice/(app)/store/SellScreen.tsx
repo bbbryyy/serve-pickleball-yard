@@ -2,8 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { ItemImage } from "@/components/ItemImage";
+import { RentalIcon } from "@/components/RentalIcon";
 import { formatPeso } from "@/lib/schedule";
-import { PAYMENT_LABEL, cartTotal, isLow, type PayMethod } from "@/lib/store";
+import { PAYMENT_LABEL, PAY_METHODS, cartTotal, isLow, type NewPayMethod, type PayMethod } from "@/lib/store";
 import type { CatalogItem } from "@/lib/storeData";
 import type { ActionResult } from "../../actions";
 import { cancelSale, createSale } from "../../store-actions";
@@ -16,7 +17,7 @@ export type PosItem = CatalogItem & { imageUrl: string | null };
 
 export function SellScreen({ items, sales, closed }: { items: PosItem[]; sales: TodaySale[]; closed: boolean }) {
   const [cart, setCart] = useState<Record<string, number>>({});
-  const [method, setMethod] = useState<PayMethod>("cash");
+  const [method, setMethod] = useState<NewPayMethod>("cash");
   const [result, setResult] = useState<ActionResult>({});
   const [pending, start] = useTransition();
   const [cancelling, setCancelling] = useState<string | null>(null);
@@ -33,16 +34,45 @@ export function SellScreen({ items, sales, closed }: { items: PosItem[]; sales: 
       else copy[i.id] = next;
       return copy;
     });
+  const rentals = items.filter((i) => i.kind === "rental");
+  const goods = items.filter((i) => i.kind !== "rental");
   const completed = sales.filter((s) => s.status === "completed");
 
   return (
     <div className="grid gap-5 @2xl:grid-cols-[minmax(0,1fr)_340px]">
-      <div>
-        {items.length === 0 ? (
-          <p className="card p-6 text-sm text-steel/70">No items yet. An admin can add them in Inventory.</p>
+      <div className="space-y-5">
+        {rentals.length > 0 && (
+          <section aria-labelledby="pos-rentals">
+            <h2 id="pos-rentals" className="mb-2 text-sm font-bold text-steel uppercase">Rentals</h2>
+            <ul className="grid grid-cols-2 gap-2">
+              {rentals.map((i) => (
+                <li key={i.id}>
+                  <button
+                    type="button"
+                    disabled={closed}
+                    onClick={() => add(i, 1)}
+                    title={i.description ?? undefined}
+                    className="flex h-full w-full items-center gap-3 rounded-xl border border-kitchen bg-white p-3 text-left hover:border-court disabled:opacity-45"
+                  >
+                    {i.imageUrl ? <ItemImage url={i.imageUrl} name={i.name} className="h-10 w-10 shrink-0 rounded-lg" /> : <RentalIcon name={i.name} className="h-9 w-9 shrink-0 text-court" />}
+                    <span className="min-w-0">
+                      <span className="block text-sm leading-tight font-semibold text-steel">{i.name}</span>
+                      <span className="block text-sm font-semibold text-court">{formatPeso(i.price)}</span>
+                    </span>
+                    {cart[i.id] ? <span className="ml-auto shrink-0 rounded-full bg-court px-2 text-sm font-semibold text-white">×{cart[i.id]}</span> : null}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        <section aria-labelledby="pos-store">
+        <h2 id="pos-store" className="mb-2 text-sm font-bold text-steel uppercase">Store</h2>
+        {goods.length === 0 ? (
+          <p className="card p-6 text-sm text-steel/70">No store items yet. An admin can add them in Inventory.</p>
         ) : (
           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 @4xl:grid-cols-5">
-            {items.map((i) => {
+            {goods.map((i) => {
               const out = i.kind === "shelf" && (i.on_hand ?? 0) - (cart[i.id] ?? 0) <= 0;
               const low = i.kind === "shelf" && isLow(i.on_hand ?? 0, i.low_stock_at);
               return (
@@ -73,6 +103,7 @@ export function SellScreen({ items, sales, closed }: { items: PosItem[]; sales: 
             })}
           </ul>
         )}
+        </section>
       </div>
 
       <div className="space-y-4">
@@ -97,8 +128,8 @@ export function SellScreen({ items, sales, closed }: { items: PosItem[]; sales: 
           {/* native radios: arrow keys move between methods, and screen readers announce the group */}
           <fieldset>
             <legend className="sr-only">Paid with</legend>
-            <div className="grid grid-cols-3 gap-1.5">
-              {(["cash", "gcash", "maya"] as const).map((m) => (
+            <div className="grid grid-cols-2 gap-1.5">
+              {PAY_METHODS.map((m) => (
                 <label
                   key={m}
                   className="cursor-pointer rounded-full border border-kitchen bg-white px-2 py-1.5 text-center text-sm font-semibold text-steel has-[:checked]:border-court has-[:checked]:bg-court has-[:checked]:text-white has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-court"

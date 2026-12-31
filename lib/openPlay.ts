@@ -1,4 +1,5 @@
 // Pure open play helpers (shared by server and client code).
+import type { GearRow } from "./gear";
 import type { DailyRow } from "./reports";
 import type { StoreDaily } from "./store";
 import { formatHour, formatServiceDate, serviceHours, serviceSlotOf, slotStartFor, type HoursConfig } from "./schedule";
@@ -72,19 +73,21 @@ export function parsePlayerNames(raw: string[]): { names: string[] } | { error: 
   return { names };
 }
 
-export function salesSplit(rentals: DailyRow[], openPlay: OpenPlayDaily[], refunds: OpenPlayRefund[], store: StoreDaily[] = []) {
+export function salesSplit(rentals: DailyRow[], openPlay: OpenPlayDaily[], refunds: OpenPlayRefund[], store: StoreDaily[] = [], gear: GearRow[] = []) {
   const sum = <T>(rows: T[], f: (r: T) => number) => rows.reduce((t, r) => t + f(r), 0);
   const r = sum(rentals, (x) => x.revenue);
   const o = sum(openPlay, (x) => x.revenue);
   const f = sum(refunds, (x) => x.amount);
   const st = sum(store, (x) => x.revenue);
+  const g = sum(gear, (x) => x.revenue);
   return {
     rentals: r,
     openPlay: o,
     refunds: f,
     store: st,
     storeProfit: Math.round((st - sum(store, (x) => Number(x.cost))) * 100) / 100,
-    total: r + o + st - f,
+    gear: g,
+    total: r + o + st + g - f,
     rentalHours: sum(rentals, (x) => x.hours),
     players: sum(openPlay, (x) => x.players),
   };

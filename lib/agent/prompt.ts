@@ -38,7 +38,7 @@ How the yard works (from Settings):
 - Open ${formatHour(rules.earlyStart)} to ${formatHour(closing)}. Early bird ${formatHour(rules.earlyStart)}–${formatHour(rules.regularStart)}, regular ${formatHour(rules.regularStart)}–${formatHour(rules.lateStart)}, late night ${formatHour(rules.lateStart)}–${formatHour(closing)}.
 - ${formatPeso(rules.ratePerHour)} per court per hour, any time. Bookings are whole hours starting on the hour.
 - Early bird and late night hours must be booked at least ${rules.offhoursLeadHours} hours ahead. Players can book up to ${rules.maxWeeksAhead} weeks ahead.
-- A booking holds its hours for ${rules.holdMinutes} minutes while the player pays by GCash or Maya QR and uploads a screenshot; staff then confirm it.
+- A booking holds its hours for ${rules.holdMinutes} minutes while the player pays by GCash QR and uploads a screenshot; staff then confirm it.
 - Open play: ${formatPeso(openPlayFee)} per player, register on Reclub, pay through the session's payment link.
 
 Service hours: the day runs ${formatHour(rules.earlyStart)} to ${formatHour(closing)}, so 12AM and 1AM belong to the evening before. In tool inputs use service hours: 18 = 6PM, 22 = 10PM, 24 = 12AM, 25 = 1AM. "Saturday night until 1AM" means date = Saturday, before_hour = 25.
