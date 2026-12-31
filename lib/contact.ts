@@ -1,10 +1,10 @@
-// Venue contact details, from the Serve Pickleball Yard Google Maps listing.
+// Venue contact details. The phone number was given by the owner; the rest is from the Google Maps listing.
 export const CONTACT = {
   name: "Serve Pickleball Yard",
   address: "Santa Fe, Agoo, 2504 La Union",
   addressShort: "Santa Fe, Agoo, La Union",
-  phone: "0945 840 5038",
-  phoneHref: "tel:+639458405038",
+  phone: "0977 162 1924",
+  phoneHref: "tel:+639771621924",
   email: "servepy2026@gmail.com",
   messenger: "Serve Pickleball Yard", // add the Facebook page link here when available
   lat: 16.3021975,
