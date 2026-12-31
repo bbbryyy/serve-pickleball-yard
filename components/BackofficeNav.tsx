@@ -47,7 +47,7 @@ export function BackofficeNav({
   const count = { payments: pendingCount, pos: posAlerts, inventory: lowStock };
   const title = { payments: "Payments to check", pos: "Days not closed, or money recorded after a close", inventory: "Items running low" };
   return (
-    <nav className="flex gap-1 overflow-x-auto lg:flex-col lg:gap-0">
+    <nav className="flex gap-1 overflow-x-auto lg:shrink-0 lg:flex-col lg:gap-0 lg:overflow-visible">
       {GROUPS.map((g) => {
         const items = g.items.filter((i) => isAdmin || !i.admin);
         if (items.length === 0) return null;

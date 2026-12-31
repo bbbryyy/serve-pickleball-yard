@@ -32,3 +32,8 @@ export function createServiceClient() {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
+
+/** Signed-out client with no cookies. Used to check a person's current password without touching their session. */
+export function createAnonClient() {
+  return createClient(URL, ANON, { auth: { persistSession: false, autoRefreshToken: false } });
+}

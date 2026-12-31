@@ -49,7 +49,7 @@ flowchart LR
 |---|---|---|
 | Public site | `/`, `/book`, `/book/[ref]/pay`, `/booking`, `/booking/[ref]`, `/open-play/[code]`, `/open-play/pay/[ref]` | No account. Server components read through RPCs; forms post to server actions. |
 | Dink panel | `components/FloatingDink.tsx`, `components/Dink.tsx` | The mascot opens a chat panel (sheet on mobile, side panel on desktop). Option cards link to `/book?court&week&slots&via`. |
-| Backoffice | `/backoffice` (bookings queue), `/schedule`, `/open-play`, `/store` (POS, cash out, close), `/inventory`, `/reports/*`, `/settings`, `/users` | Staff and admins sign in with Supabase Auth. `proxy.ts` redirects unsigned users; `lib/auth.ts` (`requireStaff`, `requireAdmin`) guards each page. |
+| Backoffice | `/backoffice` (bookings queue), `/schedule`, `/open-play`, `/store` (POS, cash out, close), `/inventory`, `/reports/*`, `/settings`, `/users`, `/password`, `/set-password` (first sign-in) | Staff and admins sign in with Supabase Auth. `proxy.ts` redirects unsigned users; `lib/auth.ts` (`requireStaff`, `requireAdmin`) guards each page. |
 
 Styling: Tailwind CSS 4 with the court brand colors (`docs/PRD.md` → Brand). Charts use Recharts.
 

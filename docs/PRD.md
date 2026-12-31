@@ -194,9 +194,13 @@ Admins get four more pages. Reports count confirmed bookings and approved open p
 
 **Users (`/backoffice/users`)**
 
-- Add a user with a name, email, temporary password (10+ characters), and role.
+- Add a user with a name, email, temporary password (10+ characters), and role. They must set their own password at first sign-in before anything else opens.
 - Change a role between staff and admin.
 - Deactivate or reactivate a user. Deactivating signs them out right away.
+
+**Change password (`/backoffice/password`)**
+
+- Staff and admins can change their own password by entering the current one first.
 
 ## Security, reliability, and design
 
